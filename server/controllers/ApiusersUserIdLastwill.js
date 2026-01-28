@@ -55,12 +55,9 @@ module.exports.upsertLastWill = function upsertLastWill(req, res, next) {
     }
 
     lastWillService.upsertLastWill(userId, message.trim())
-        .then(function (result) {
-            if (result.created) {
-                utils.writeJson(res, { message: message.trim() }, 201);
-            } else {
-                utils.writeJson(res, { message: message.trim() }, 200);
-            }
+        .then(function () {
+            // PUT is idempotent - always return 200
+            utils.writeJson(res, { message: message.trim() }, 200);
         })
         .catch(function (err) {
             utils.writeJson(res, { errors: [{ 'param': 'Server', 'msg': err.message || err }] }, 500);
