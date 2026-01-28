@@ -2,11 +2,11 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import './App.css';
 
-import React, { useState, useEffect, useContext, useRef} from 'react';
-import { Container, Toast} from 'react-bootstrap/';
+import React, { useState, useEffect, useContext, useRef } from 'react';
+import { Container, Toast } from 'react-bootstrap/';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
-import { PrivateLayout, PublicLayout, PublicToReviewLayout, ReviewLayout, AddPrivateLayout, EditPrivateLayout,  AddPublicLayout, EditPublicLayout, EditReviewLayout, IssueLayout, DefaultLayout, NotFoundLayout, LoginLayout, LoadingLayout, OnlineLayout } from './components/PageLayout';
+import { PrivateLayout, PublicLayout, PublicToReviewLayout, ReviewLayout, AddPrivateLayout, EditPrivateLayout, AddPublicLayout, EditPublicLayout, EditReviewLayout, IssueLayout, DefaultLayout, NotFoundLayout, LoginLayout, LoadingLayout, OnlineLayout } from './components/PageLayout';
 import { Navigation } from './components/Navigation';
 
 import MessageContext from './messageCtx';
@@ -24,7 +24,7 @@ function App() {
   const handleErrors = (err) => {
     let msg = '';
     if (err.error) msg = err.error;
-    else if (typeof(err) === "string") msg = String(err);
+    else if (typeof (err) === "string") msg = String(err);
     else msg = "Error";
     setMessage(msg); // WARN: a more complex application requires a queue of messages. In this example only last error is shown.
   }
@@ -37,7 +37,7 @@ function App() {
             <Route path="/*" element={<Main />} />
           </Routes>
           <Toast show={message !== ''} onClose={() => setMessage('')} delay={4000} autohide>
-            <Toast.Body>{ message }</Toast.Body>
+            <Toast.Body>{message}</Toast.Body>
           </Toast>
         </Container>
       </MessageContext.Provider>
@@ -55,7 +55,7 @@ function Main() {
   const [user, setUser] = useState(null);
   // This state contains the possible selectable filters.
   const [filters, setFilters] = useState({});
-  
+
   /*****************************************************************
   * HINT: use this state to update the online list REACT component *
   ******************************************************************/
@@ -64,7 +64,7 @@ function Main() {
   const [filmManager, setFilmManager] = useState({});
 
   // Error messages are managed at context level (like global variables)
-  const {handleErrors} = useContext(MessageContext);
+  const { handleErrors } = useContext(MessageContext);
 
   const location = useLocation();
 
@@ -72,9 +72,9 @@ function Main() {
 
   //Film manager resource retrieval
   useEffect(() => {
-    API.getFilmManager().then(fm => {setFilmManager(fm); sessionStorage.setItem('filmManager', JSON.stringify(fm)); console.log(JSON.parse(sessionStorage.getItem('filmManager')))});
+    API.getFilmManager().then(fm => { setFilmManager(fm); sessionStorage.setItem('filmManager', JSON.stringify(fm)); console.log(JSON.parse(sessionStorage.getItem('filmManager'))) });
   },
-  []);
+    []);
 
   //WebSocket management
   useEffect(() => {
@@ -85,11 +85,11 @@ function Main() {
       ws.send('Message From Client');
       console.log("onopen")
     };
-    
+
     ws.onerror = (error) => {
       console.log(`WebSocket error: ${error}`)
     };
-    
+
     ws.onmessage = (e) => {
       console.log('WebSocket message received:', e.data.toString()); //TEST
       try {
@@ -140,40 +140,80 @@ function Main() {
               return newArray;
             }
           }
-    
-          if (flag == 0) 
+
+          if (flag == 0)
             newArray.push(datas);
           return newArray;
 
         });
 
-      }  
+      }
+
+      // Handle Last Will messages
+      if (datas.typeMessage == "lastwill_associate_result") {
+        if (datas.ok) {
+          console.log("Last will associated successfully");
+        } else {
+          console.log(`Last will association failed: ${datas.reason}`);
+        }
+      }
+
+      if (datas.typeMessage == "lastwill") {
+        // Show last will notification to user
+        alert(`Last Will from ${datas.userName}: ${datas.message}`);
+      }
+
+      if (datas.typeMessage == "logout_intent_ack") {
+        console.log("Server acknowledged logout intent, last will suppressed");
+      }
+
     }
-  
+
     socket.current = ws;
   },
-  []);
+    []);
 
   useEffect(() => {
     const init = async () => {
-        setLoading(true);
+      setLoading(true);
 
-        // Define filters 
-        const filters = ['private', 'public', 'public/to_review', 'online'];
-        setFilters(filters);
+      // Define filters 
+      const filters = ['private', 'public', 'public/to_review', 'online'];
+      setFilters(filters);
 
-        if(sessionStorage.getItem('user') != undefined){
-          setUser(sessionStorage.getItem('user'));
-          setLoggedIn(true);
-          setLoading(false);
-        } else {
-          setUser(null);
-          setLoggedIn(false);
-          setLoading(false);
-        } 
+      if (sessionStorage.getItem('user') != undefined) {
+        setUser(sessionStorage.getItem('user'));
+        setLoggedIn(true);
+        setLoading(false);
+      } else {
+        setUser(null);
+        setLoggedIn(false);
+        setLoading(false);
+      }
     };
     init();
   }, []);  // This useEffect is called only the first time the component is mounted.
+
+  /**
+  * Associate last will with WebSocket after login
+  */
+  const associateLastWill = async (userId) => {
+    try {
+      const lw = await API.getLastWill(userId);
+      if (lw) {
+        const { code } = await API.getLastWillCode(userId);
+        if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+          socket.current.send(JSON.stringify({
+            typeMessage: 'lastwill_associate',
+            code: code
+          }));
+        }
+      }
+    } catch (err) {
+      // No last will set or failed to get code - that's OK
+      console.log('No last will to associate or failed:', err);
+    }
+  };
 
   /**
    * This function handles the login process.
@@ -188,6 +228,10 @@ function Main() {
       sessionStorage.setItem('email', user.email);
       setUser(user);
       setLoggedIn(true);
+
+      // Auto-associate last will after login
+      setTimeout(() => associateLastWill(user.id), 500);
+
     } catch (err) {
       // error is handled and visualized in the login form, do not manage error, throw it
       throw err;
@@ -196,10 +240,20 @@ function Main() {
 
   /**
    * This function handles the logout process.
-   */ 
+   */
   const handleLogout = async (filmManager) => {
+    // Send logout_intent via WebSocket BEFORE REST logout
+    // This marks the socket for clean logout, suppressing last will broadcast
+    if (socket.current && socket.current.readyState === WebSocket.OPEN) {
+      socket.current.send(JSON.stringify({
+        typeMessage: 'logout_intent'
+      }));
+      // Small delay to ensure server receives the message before connection might close
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+
     await API.logOut(filmManager);
-    
+
     setLoggedIn(false);
     setUser(null);
     sessionStorage.removeItem('user');
@@ -208,35 +262,35 @@ function Main() {
     sessionStorage.removeItem('email');
   };
 
-  
+
 
 
   return (
     <>
-      <Navigation logout={handleLogout} user={user} loggedIn={loggedIn} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />
+      <Navigation logout={handleLogout} user={user} loggedIn={loggedIn} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} userId={user?.id || parseInt(sessionStorage.getItem('userId'))} socket={socket.current} />
 
       <Routes>
         <Route path="/" element={
           loading ? <LoadingLayout />
-            : loggedIn ? <DefaultLayout filters={filters} onlineList={onlineList}/>
+            : loggedIn ? <DefaultLayout filters={filters} onlineList={onlineList} />
               : <Navigate to="/login" replace state={location} />
         } >
-          <Route index element={<PrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
-          <Route path="private" element={<PrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
-          <Route path="private/add" element={<AddPrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
+          <Route index element={<PrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
+          <Route path="private" element={<PrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
+          <Route path="private/add" element={<AddPrivateLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
           <Route path="private/edit/:filmId" element={<EditPrivateLayout />} />
-          <Route path="public" element={<PublicLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
-          <Route path="public/add" element={<AddPublicLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
+          <Route path="public" element={<PublicLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
+          <Route path="public/add" element={<AddPublicLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
           <Route path="public/edit/:filmId" element={<EditPublicLayout />} />
-          <Route path="public/:filmId/reviews" element={<ReviewLayout/>} />
-          <Route path="public/:filmId/reviews/complete" element={<EditReviewLayout/>} />
-          <Route path="public/:filmId/issue" element={<IssueLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
-          <Route path="public/to_review" element={<PublicToReviewLayout onlineList={onlineList} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} user={JSON.parse(sessionStorage.getItem('user'))}/>} />
-          <Route path="online" element={<OnlineLayout onlineList={onlineList}/>} />
+          <Route path="public/:filmId/reviews" element={<ReviewLayout />} />
+          <Route path="public/:filmId/reviews/complete" element={<EditReviewLayout />} />
+          <Route path="public/:filmId/issue" element={<IssueLayout filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
+          <Route path="public/to_review" element={<PublicToReviewLayout onlineList={onlineList} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} user={JSON.parse(sessionStorage.getItem('user'))} />} />
+          <Route path="online" element={<OnlineLayout onlineList={onlineList} />} />
           <Route path="*" element={<NotFoundLayout />} />
         </Route>
 
-        <Route path="/login" element={<LoginLayout login={handleLogin} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))}/>} />
+        <Route path="/login" element={<LoginLayout login={handleLogin} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} />} />
       </Routes>
     </>
   );
