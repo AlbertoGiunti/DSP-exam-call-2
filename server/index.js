@@ -30,6 +30,7 @@ const apiUsersUserId = require('./controllers/ApiusersuserId.js');
 const apiUsersAuthenticator = require('./controllers/Apiusersauthenticator.js');
 const apiUsersAuthenticatorCurrent = require('./controllers/Apiusersauthenticatorcurrent.js');
 const apiUsersUserIdSelection = require('./controllers/ApiusersuserIdselection.js');
+const apiUsersUserIdLastwill = require('./controllers/ApiusersUserIdLastwill.js');
 
 
 /** Set up and enable Cross-Origin Resource Sharing (CORS) **/
@@ -55,6 +56,7 @@ const isLoggedIn = (req, res, next) => {
 var filmSchema = JSON.parse(fs.readFileSync(path.join('.', 'json_schemas', 'film_schema.json')).toString());
 var userSchema = JSON.parse(fs.readFileSync(path.join('.', 'json_schemas', 'user_schema.json')).toString());
 var reviewSchema = JSON.parse(fs.readFileSync(path.join('.', 'json_schemas', 'review_schema.json')).toString());
+var lastWillSchema = JSON.parse(fs.readFileSync(path.join('.', 'json_schemas', 'last_will_schema.json')).toString());
 var validator = new Validator({ allErrors: true });
 validator.ajv.addSchema([userSchema, filmSchema, reviewSchema]);
 const addFormats = require('ajv-formats').default;
@@ -108,6 +110,13 @@ app.get('/api/users/:userId', isLoggedIn, apiUsersUserId.getSingleUser);
 app.get('/api/films/private', isLoggedIn, apiFilmsPrivate.getPrivateFilms);
 // New route for selecting active film
 app.put('/api/users/:userId/selection', isLoggedIn, apiUsersUserIdSelection.selectActiveFilm);
+
+// Last Will routes
+app.get('/api/users/:userId/lastwill', isLoggedIn, apiUsersUserIdLastwill.getLastWill);
+app.put('/api/users/:userId/lastwill', isLoggedIn, validate({ body: lastWillSchema }), apiUsersUserIdLastwill.upsertLastWill);
+app.delete('/api/users/:userId/lastwill', isLoggedIn, apiUsersUserIdLastwill.deleteLastWill);
+app.post('/api/users/:userId/lastwill/code', isLoggedIn, apiUsersUserIdLastwill.getLastWillCode);
+
 
 
 // Error handlers for validation and authentication errors

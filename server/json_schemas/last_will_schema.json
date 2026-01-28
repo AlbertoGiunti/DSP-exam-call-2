@@ -1,0 +1,23 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "http://www.my-schema.com/last_will_schema.json",
+    "title": "Last Will",
+    "description": "JSON Schema for Last Will message",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+        "$schema": {
+            "type": "string",
+            "description": "Path to the JSON Schema"
+        },
+        "message": {
+            "type": "string",
+            "description": "The last will message to be sent when the WebSocket connection drops",
+            "minLength": 1,
+            "maxLength": 1024
+        }
+    },
+    "required": [
+        "message"
+    ]
+}
