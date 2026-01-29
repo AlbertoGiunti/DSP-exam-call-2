@@ -13,10 +13,20 @@ const userToWs = new Map();       // userId -> ws (reverse lookup)
 // Socket-level suppression (instead of user-level) to avoid race conditions
 const suppressLastWill = new WeakSet(); // Set<WebSocket> - sockets marked for clean logout
 
+// Heartbeat configuration (ping-pong keep-alive)
+const HEARTBEAT_INTERVAL = 30000;  // Send ping every 30 seconds
 
 var wss = new WebSocket.Server({ port: 5000 })
 
 wss.on('connection', ws => {
+    // Mark connection as alive for heartbeat
+    ws.isAlive = true;
+
+    // Handle pong response (client is alive)
+    ws.on('pong', () => {
+        ws.isAlive = true;
+    });
+
     // Inform the newly connected client about all the users who are currently logged in the service
     loginMessagesMap.forEach(function each(message) {
         ws.send(JSON.stringify(message));
@@ -104,6 +114,26 @@ wss.on('connection', ws => {
     ws.on('error', (error) => {
         console.log('WebSocket error:', error.message);
     });
+});
+
+// Heartbeat: ping all clients periodically to detect dead connections
+const heartbeatInterval = setInterval(() => {
+    wss.clients.forEach((ws) => {
+        if (ws.isAlive === false) {
+            // Client didn't respond to previous ping - connection is dead
+            console.log('Terminating unresponsive WebSocket connection');
+            return ws.terminate(); // This triggers 'close' event
+        }
+
+        // Mark as not alive, will be set back to true when pong received
+        ws.isAlive = false;
+        ws.ping(); // Browser clients auto-respond with pong
+    });
+}, HEARTBEAT_INTERVAL);
+
+// Cleanup heartbeat on server shutdown
+wss.on('close', () => {
+    clearInterval(heartbeatInterval);
 });
 
 /**
