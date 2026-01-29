@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Spinner } from 'react-bootstrap';
 import API from '../API';
 
-function LastWillModal({ show, onHide, userId, socket }) {
+function LastWillModal({ show, onHide, userId, socket, setHasLastWill }) {
     const [message, setMessage] = useState('');
     const [currentLastWill, setCurrentLastWill] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -61,6 +61,9 @@ function LastWillModal({ show, onHide, userId, socket }) {
             await API.setLastWill(userId, message.trim());
             setCurrentLastWill({ message: message.trim() });
 
+            // Update cached hasLastWill state in App
+            if (setHasLastWill) setHasLastWill(true);
+
             // Auto-associate with WebSocket
             const associated = await associateLastWill();
             if (associated) {
@@ -84,6 +87,9 @@ function LastWillModal({ show, onHide, userId, socket }) {
             await API.deleteLastWill(userId);
             setCurrentLastWill(null);
             setMessage('');
+
+            // Update cached hasLastWill state in App
+            if (setHasLastWill) setHasLastWill(false);
             setSuccess('Last will deleted successfully!');
             setLoading(false);
         } catch (err) {

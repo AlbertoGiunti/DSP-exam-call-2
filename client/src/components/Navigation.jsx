@@ -48,6 +48,7 @@ const Navigation = (props) => {
           onHide={() => setShowLastWill(false)}
           userId={props.userId}
           socket={props.socket}
+          setHasLastWill={props.setHasLastWill}
         />
       )}
     </>
