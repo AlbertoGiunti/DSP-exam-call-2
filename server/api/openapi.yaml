@@ -12,73 +12,79 @@ externalDocs:
   description: Find out more about Swagger
   url: http://swagger.io
 servers:
-- url: http://localhost:3001/
+  - url: http://localhost:3001/
 tags:
-- name: api
-  description: entry point of the REST interface
-- name: api/films
-  description: the set of all the films
-- name: api/films/private
-  description: the set of all the private films
-- name: api/films/private/{filmId}
-  description: the private film with ID filmId
-- name: api/films/public
-  description: the set of all the public films
-- name: api/films/public/invited
-  description: the set of the public films for which a review invitation has been
-    issued
-- name: api/films/public/{filmId}
-  description: the public film with ID filmId
-- name: api/films/public/{filmId}/reviews
-  description: the review invitations (reviews) issued for the public film with ID
-    filmId
-- name: api/films/public/{filmId}/reviews/{reviewerId}
-  description: the review issued to the user with ID reviewerId for the public film
-    with ID filmId
-- name: api/films/public/assignments
-  description: the assignments of review invitations to users
-- name: api/users
-  description: the set of all the users
-- name: api/users/authenticator
-  description: the authenticator
-- name: api/users/authenticator/current
-  description: the authenticator current session
-- name: api/users/{userId}
-  description: the user with ID userId
-- name: api/users/{userId}/selection
-  description: the film selection for the user with ID userID
+  - name: api
+    description: entry point of the REST interface
+  - name: api/films
+    description: the set of all the films
+  - name: api/films/private
+    description: the set of all the private films
+  - name: api/films/private/{filmId}
+    description: the private film with ID filmId
+  - name: api/films/public
+    description: the set of all the public films
+  - name: api/films/public/invited
+    description:
+      the set of the public films for which a review invitation has been
+      issued
+  - name: api/films/public/{filmId}
+    description: the public film with ID filmId
+  - name: api/films/public/{filmId}/reviews
+    description:
+      the review invitations (reviews) issued for the public film with ID
+      filmId
+  - name: api/films/public/{filmId}/reviews/{reviewerId}
+    description:
+      the review issued to the user with ID reviewerId for the public film
+      with ID filmId
+  - name: api/films/public/assignments
+    description: the assignments of review invitations to users
+  - name: api/users
+    description: the set of all the users
+  - name: api/users/authenticator
+    description: the authenticator
+  - name: api/users/authenticator/current
+    description: the authenticator current session
+  - name: api/users/{userId}
+    description: the user with ID userId
+  - name: api/users/{userId}/selection
+    description: the film selection for the user with ID userID
 paths:
   "/api":
     get:
       tags:
-      - api
+        - api
       summary: Retrieve the Film Manager
-      description: The Film Manager resource, representing the entry point of the
+      description:
+        The Film Manager resource, representing the entry point of the
         REST interface, with ID filmId is retrieved. This operation does not require
         authentication.
       operationId: getFilmManager
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/FilmManager"
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films":
     post:
       tags:
-      - api/films
+        - api/films
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Create a new film
-      description: A new film is created by the authenticated user (who becomes the
+      description:
+        A new film is created by the authenticated user (who becomes the
         owner).
       operationId: createFilm
       requestBody:
-        description: Representation of the film to be created (with no id because
+        description:
+          Representation of the film to be created (with no id because
           it is assigned by the service)
         content:
           application/json:
@@ -86,107 +92,110 @@ paths:
               "$ref": "#/components/schemas/Film"
         required: true
       responses:
-        '201':
+        "201":
           description: Created
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Film"
-        '400':
+        "400":
           description: Bad Request
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/private":
     get:
       tags:
-      - api/films/private
+        - api/films/private
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Retrieve the private films of the logged-in user
-      description: The private films of the logged-in user are retrieved. A pagination
+      description:
+        The private films of the logged-in user are retrieved. A pagination
         mechanism is used to limit the size of messages.
       operationId: getPrivateFilms
       parameters:
-      - in: query
-        name: pageNo
-        required: false
-        schema:
-          type: integer
-        description: The id of the requested page (if absent, the first page is returned)
+        - in: query
+          name: pageNo
+          required: false
+          schema:
+            type: integer
+          description: The id of the requested page (if absent, the first page is returned)
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Films"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/private/{filmId}":
     get:
       tags:
-      - api/films/private/{filmId}
+        - api/films/private/{filmId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Retrieve a private film
-      description: The private film with ID filmId is retrieved. This operation can
+      description:
+        The private film with ID filmId is retrieved. This operation can
         be performed on the film if the user who performs the operation is the film's
         owner.
       operationId: getSinglePrivateFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to retrieve
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to retrieve
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Film"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     put:
       tags:
-      - api/films/private/{filmId}
+        - api/films/private/{filmId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Update a private film
-      description: The private film with ID filmId is updated. This operation does
+      description:
+        The private film with ID filmId is updated. This operation does
         not allow changing its visibility. This operation can be performed only by
         the owner.
       operationId: updateSinglePrivateFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to update
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to update
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         description: The updated film object that needs to replace the old object
         content:
@@ -195,164 +204,170 @@ paths:
               "$ref": "#/components/schemas/Film"
         required: true
       responses:
-        '204':
+        "204":
           description: No Content
           content: {}
-        '400':
+        "400":
           description: Bad Request
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '409':
+        "409":
           description: Conflict (attempt to make unallowed change, e.g., visibility)
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     delete:
       tags:
-      - api/films/private/{filmId}
+        - api/films/private/{filmId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Delete a private film
-      description: The private film with ID filmId is deleted. This operation can
+      description:
+        The private film with ID filmId is deleted. This operation can
         only be performed by the owner.
       operationId: deleteSinglePrivateFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to delete
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '204':
+        "204":
           description: Successful operation - No Content
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public":
     get:
       tags:
-      - api/films/public
+        - api/films/public
       summary: Retrieve the public films
-      description: The public films (i.e., the films that are visible for all the
+      description:
+        The public films (i.e., the films that are visible for all the
         users of the service) are retrieved. This operation does not require authentication.
         A pagination mechanism is used to limit the size of messages.
       operationId: getPublicFilms
       parameters:
-      - in: query
-        name: pageNo
-        required: false
-        schema:
-          type: integer
-        description: The id of the requested page (if absent, the first page is returned)
+        - in: query
+          name: pageNo
+          required: false
+          schema:
+            type: integer
+          description: The id of the requested page (if absent, the first page is returned)
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Films"
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public/invited":
     get:
       tags:
-      - api/films/public/invited
+        - api/films/public/invited
       security:
-      - cookieAuth: []
-      summary: Retrieve the public films that the logged-in user has been invited
+        - cookieAuth: []
+      summary:
+        Retrieve the public films that the logged-in user has been invited
         to review
-      description: The public films that the logged-in user has been invited to review
+      description:
+        The public films that the logged-in user has been invited to review
         are retrieved. A pagination mechanism is used to limit the size of messages.
       operationId: getInvitedFilms
       parameters:
-      - in: query
-        name: pageNo
-        required: false
-        schema:
-          type: integer
-        description: The id of the requested page (if absent, the first page is returned)
+        - in: query
+          name: pageNo
+          required: false
+          schema:
+            type: integer
+          description: The id of the requested page (if absent, the first page is returned)
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Films"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public/{filmId}":
     get:
       tags:
-      - api/films/public/{filmId}
+        - api/films/public/{filmId}
       summary: Retrieve a public film
-      description: The public film with ID filmId is retrieved. This operation does
+      description:
+        The public film with ID filmId is retrieved. This operation does
         not require authentication.
       operationId: getSinglePublicFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to retrieve
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to retrieve
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Film"
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     put:
       tags:
-      - api/films/public/{filmId}
+        - api/films/public/{filmId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Update a public film
-      description: The public film with ID filmId is updated. This operation does
+      description:
+        The public film with ID filmId is updated. This operation does
         not allow changing its visibility. This operation can be performed only by
         the owner.
       operationId: updateSinglePublicFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to update
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to update
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         description: The updated film object that needs to replace the old object
         content:
@@ -361,80 +376,82 @@ paths:
               "$ref": "#/components/schemas/Film"
         required: true
       responses:
-        '204':
+        "204":
           description: No Content
           content: {}
-        '400':
+        "400":
           description: Bad Request
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '409':
+        "409":
           description: Conflict (attempt to make unallowed change, e.g., visibility)
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     delete:
       tags:
-      - api/films/public/{filmId}
+        - api/films/public/{filmId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Delete a public film
-      description: The public film with ID filmId is deleted. This operation can only
+      description:
+        The public film with ID filmId is deleted. This operation can only
         be performed by the owner.
       operationId: deleteSinglePublicFilm
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film to delete
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film to delete
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '204':
+        "204":
           description: Successful operation - No Content
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public/{filmId}/reviews":
     post:
       tags:
-      - api/films/public/{filmId}/reviews
+        - api/films/public/{filmId}/reviews
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Issue film review to some users
-      description: The film with ID filmId is assigned to one or more users for review
+      description:
+        The film with ID filmId is assigned to one or more users for review
         and the corresponding reviews are created. The users are specified in the
         review representations in the request body. This operation can only be performed
         by the owner.
       operationId: issueFilmReview
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         description: the new film reviews, including the users to whom they are issued
         content:
@@ -445,7 +462,7 @@ paths:
                 "$ref": "#/components/schemas/Review"
         required: true
       responses:
-        '201':
+        "201":
           description: Created
           content:
             application/json:
@@ -453,123 +470,127 @@ paths:
                 type: array
                 items:
                   "$ref": "#/components/schemas/Review"
-        '400':
+        "400":
           description: Bad Request
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '409':
+        "409":
           description: Conflict
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     get:
       tags:
-      - api/films/public/{filmId}/reviews
-      summary: Retrieve the list of all the reviews that have been issued/completed
+        - api/films/public/{filmId}/reviews
+      summary:
+        Retrieve the list of all the reviews that have been issued/completed
         for a public film
-      description: 'All the reviews that have been issued/completed for the public
+      description:
+        "All the reviews that have been issued/completed for the public
         film with ID filmId are retrieved. A pagination mechanism is used to limit
-        the size of messages. This operation does not require authentication. '
+        the size of messages. This operation does not require authentication. "
       operationId: getFilmReviews
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film whose reviews must be retrieved
-        required: true
-        schema:
-          type: integer
-          format: int64
-      - in: query
-        name: pageNo
-        required: false
-        schema:
-          type: integer
-        description: ID of the requested page (if absent, the first page is returned)'
+        - name: filmId
+          in: path
+          description: ID of the film whose reviews must be retrieved
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - in: query
+          name: pageNo
+          required: false
+          schema:
+            type: integer
+          description: ID of the requested page (if absent, the first page is returned)'
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Reviews"
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public/{filmId}/reviews/{reviewerId}":
     get:
       tags:
-      - api/films/public/{filmId}/reviews/{reviewerId}
+        - api/films/public/{filmId}/reviews/{reviewerId}
       summary: Retrieve a review that has been issued/completed for a film
-      description: 'The review of the film with ID filmID issued to the user with
-        ID reviewerId is retrieved. This operation does not require authentication. '
+      description:
+        "The review of the film with ID filmID issued to the user with
+        ID reviewerId is retrieved. This operation does not require authentication. "
       operationId: getSingleReview
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film whose reviews must be retrieved
-        required: true
-        schema:
-          type: integer
-          format: int64
-      - name: reviewerId
-        in: path
-        description: ID of the user to whom the review has been issued
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film whose reviews must be retrieved
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: reviewerId
+          in: path
+          description: ID of the user to whom the review has been issued
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Review"
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     put:
       tags:
-      - api/films/public/{filmId}/reviews/{reviewerId}
+        - api/films/public/{filmId}/reviews/{reviewerId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Complete a review
-      description: The review of the film with ID filmId and issued to the user with
+      description:
+        The review of the film with ID filmId and issued to the user with
         ID reviewerId is completed. This operation only allows setting the "completed"
         property to the "true" value, and changing the values of the "reviewDate",
         "rating", and "review" properties. This operation can be performed only by
         the invited reviewer.
       operationId: updateSingleReview
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film whose review must be completed
-        required: true
-        schema:
-          type: integer
-          format: int64
-      - name: reviewerId
-        in: path
-        description: ID of the user to whom the review has been issued
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film whose review must be completed
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: reviewerId
+          in: path
+          description: ID of the user to whom the review has been issued
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         description: The updated Review object
         content:
@@ -577,83 +598,86 @@ paths:
             schema:
               "$ref": "#/components/schemas/Review"
       responses:
-        '204':
+        "204":
           description: No Content
           content: {}
-        '400':
+        "400":
           description: Bad Request
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (the user is not the reviewer)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
     delete:
       tags:
-      - api/films/public/{filmId}/reviews/{reviewerId}
+        - api/films/public/{filmId}/reviews/{reviewerId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Delete a review invitation
-      description: The review of the film with ID filmId and issued to the user with
+      description:
+        The review of the film with ID filmId and issued to the user with
         ID reviewerId is deleted. This operation can only be performed by the owner,
         and only if the review has not yet been completed by the reviewer.
       operationId: deleteSingleReview
       parameters:
-      - name: filmId
-        in: path
-        description: ID of the film whose review invitation must be deleted
-        required: true
-        schema:
-          type: integer
-          format: int64
-      - name: reviewerId
-        in: path
-        description: ID of the user to whom the review has been issued
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: filmId
+          in: path
+          description: ID of the film whose review invitation must be deleted
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: reviewerId
+          in: path
+          description: ID of the user to whom the review has been issued
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '204':
+        "204":
           description: Successful operation - No Content
           content: {}
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '403':
+        "403":
           description: Forbidden (the user is not the owner)
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
-        '409':
+        "409":
           description: Conflict (the review has already been completed)
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/films/public/assignments":
     post:
       tags:
-      - api/films/public/assignments
+        - api/films/public/assignments
       security:
-      - cookieAuth: []
-      summary: Assign automatically review invitations for the unassigned public films
+        - cookieAuth: []
+      summary:
+        Assign automatically review invitations for the unassigned public films
         owned by the authenticated user in a balanced manner
-      description: The films owned by the authenticated user who performed the request
+      description:
+        The films owned by the authenticated user who performed the request
         and that are not assigned to any user for review, are automatically assigned
         to the users of the service in a balanced manner. The assignments are returned.
         Only authenticated users can make this request.
       operationId: assignReviewBalanced
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
@@ -665,70 +689,72 @@ paths:
                       type: integer
                     reviewerId:
                       type: integer
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
   "/api/users":
     get:
       tags:
-      - api/users
+        - api/users
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Get information about the users
-      description: The available information (passwords excluded) about all the users
+      description:
+        The available information (passwords excluded) about all the users
         is retrieved. This operation is available only to authenticated users.
       operationId: getUsers
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/Users"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
   "/api/users/{userId}":
     get:
       tags:
-      - api/users/{userId}
+        - api/users/{userId}
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Get information about a user
-      description: The available information (password excluded) about the user specified
+      description:
+        The available information (password excluded) about the user specified
         by userId is retrieved. This operation requires authentication.
       operationId: getSingleUser
       parameters:
-      - name: userId
-        in: path
-        description: ID of the user to get
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: userId
+          in: path
+          description: ID of the user to get
+          required: true
+          schema:
+            type: integer
+            format: int64
       responses:
-        '200':
+        "200":
           description: Successful operation
           content:
             application/json:
               schema:
                 "$ref": "#/components/schemas/User"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
-        '404':
+        "404":
           description: Not Found
           content: {}
   "/api/users/authenticator":
     post:
       tags:
-      - api/users/authenticator
+        - api/users/authenticator
       summary: Logs a user in
       description: The user who wants to log in sends the user data to the
         authenticator which performs the operation. If the request for the login of a new user
@@ -743,7 +769,7 @@ paths:
               "$ref": "#/components/schemas/User"
         required: true
       responses:
-        '200':
+        "200":
           description: No Content
           headers:
             Set-Cookie:
@@ -754,7 +780,7 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/User"
-        '401':
+        "401":
           description: Unauthorized
           content: {}
   "/api/users/authenticator/current":
@@ -762,8 +788,7 @@ paths:
       tags:
         - "api/users/authenticator/current"
       summary: "Logs the current user out"
-      description:
-        Invalidates the current user session.  
+      description: Invalidates the current user session.
         Removes the authentication cookie if present.
       operationId: "logoutUser"
       responses:
@@ -774,20 +799,20 @@ paths:
   "/api/users/{userId}/selection":
     put:
       tags:
-      - api/users/{userId}/selection
+        - api/users/{userId}/selection
       security:
-      - cookieAuth: []
+        - cookieAuth: []
       summary: Select a public film as the active film
       description: The public film that is included in the request body is labeled as the active film for the user with ID userId. A review for that film must have been previously issued to the user.
       operationId: selectActiveFilm
       parameters:
-      - name: userId
-        in: path
-        description: ID of the user
-        required: true
-        schema:
-          type: integer
-          format: int64
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
       requestBody:
         description: The selected public film
         content:
@@ -795,22 +820,168 @@ paths:
             schema:
               "$ref": "#/components/schemas/Film"
       responses:
-        '204':
+        "204":
           description: Successful operation - No Content
           content: {}
-        '400':
+        "400":
           description: Bad request
           content: {}
-        '403':
+        "403":
           description: Forbidden
           content: {}
-        '409':
+        "409":
           description: Conflict
           content: {}
-        '500':
+        "500":
           description: Internal Server Error
           content: {}
-          
+  "/api/users/{userId}/lastwill":
+    get:
+      tags:
+        - api/users/{userId}/lastwill
+      security:
+        - cookieAuth: []
+      summary: Get user's last will message
+      description: Retrieves the last will message for the authenticated user. This message will be broadcast to all connected clients if the WebSocket connection drops unexpectedly.
+      operationId: getLastWill
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LastWill"
+        "401":
+          description: Unauthorized
+          content: {}
+        "403":
+          description: Forbidden - can only access own last will
+          content: {}
+        "404":
+          description: No last will found
+          content: {}
+        "500":
+          description: Internal Server Error
+          content: {}
+    put:
+      tags:
+        - api/users/{userId}/lastwill
+      security:
+        - cookieAuth: []
+      summary: Set or update user's last will message
+      description: Sets or updates the last will message for the authenticated user.
+      operationId: upsertLastWill
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        description: The last will message
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LastWill"
+      responses:
+        "200":
+          description: Last will saved successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LastWill"
+        "400":
+          description: Bad Request - message is required
+          content: {}
+        "401":
+          description: Unauthorized
+          content: {}
+        "403":
+          description: Forbidden - can only modify own last will
+          content: {}
+        "500":
+          description: Internal Server Error
+          content: {}
+    delete:
+      tags:
+        - api/users/{userId}/lastwill
+      security:
+        - cookieAuth: []
+      summary: Delete user's last will message
+      description: Deletes the last will message for the authenticated user.
+      operationId: deleteLastWill
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          description: Last will deleted - No Content
+          content: {}
+        "401":
+          description: Unauthorized
+          content: {}
+        "403":
+          description: Forbidden - can only delete own last will
+          content: {}
+        "404":
+          description: No last will found
+          content: {}
+        "500":
+          description: Internal Server Error
+          content: {}
+  /api/users/{userId}/lastwill/code:
+    post:
+      tags:
+        - api/users/{userId}/lastwill
+      security:
+        - cookieAuth: []
+      summary: Generate WebSocket association code
+      description: Generates a temporary code (10 seconds) for WebSocket last will association.
+      operationId: getLastWillCode
+      parameters:
+        - name: userId
+          in: path
+          description: ID of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Code generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LastWill"
+        "401":
+          description: Unauthorized
+          content: {}
+        "403":
+          description: Forbidden
+          content: {}
+        "404":
+          description: No last will set
+          content: {}
+        "500":
+          description: Internal Server Error
+          content: {}
+
 components:
   schemas:
     FilmManager:
@@ -853,7 +1024,8 @@ components:
       properties:
         "$schema":
           type: string
-          description: path to the JSON Schema to use for the validation of the JSON
+          description:
+            path to the JSON Schema to use for the validation of the JSON
             data structure describing the user
         id:
           type: integer
@@ -874,7 +1046,7 @@ components:
           type: string
           format: uri
       required:
-      - email
+        - email
     Users:
       description: schema for Users data structures
       type: array
@@ -887,7 +1059,8 @@ components:
       properties:
         "$schema":
           type: string
-          description: path to the JSON Schema to use for the validation of the JSON
+          description:
+            path to the JSON Schema to use for the validation of the JSON
             data structure describing the film
         id:
           type: integer
@@ -900,9 +1073,10 @@ components:
           description: unique identifier of the the film data structure owner
         private:
           type: boolean
-          description: true if only the owner of the film data structure can access
+          description:
+            true if only the owner of the film data structure can access
             it, false otherwise
-          default: 'true'
+          default: "true"
         watchDate:
           type: string
           format: date
@@ -914,9 +1088,10 @@ components:
           maximum: 10
         favorite:
           type: boolean
-          description: 'true if the film is among the favourite ones of the owner,
-            false otherwise '
-          default: 'false'
+          description:
+            "true if the film is among the favourite ones of the owner,
+            false otherwise "
+          default: "false"
         self:
           type: string
           format: uri
@@ -925,9 +1100,9 @@ components:
           format: uri
           description: the reviews for the film
       required:
-      - title
-      - owner
-      - private
+        - title
+        - owner
+        - private
     Films:
       description: schema for Films data structures
       type: object
@@ -935,7 +1110,8 @@ components:
       properties:
         "$schema":
           type: string
-          description: path to the JSON Schema to use for the validation of the JSON
+          description:
+            path to the JSON Schema to use for the validation of the JSON
             data structure describing the films
         totalPages:
           type: integer
@@ -958,7 +1134,7 @@ components:
           type: string
           format: uri
       required:
-      - totalPages
+        - totalPages
     Review:
       description: schema for Review data structures
       type: object
@@ -966,11 +1142,13 @@ components:
       properties:
         "$schema":
           type: string
-          description: path to the JSON Schema to use for the validation of the JSON
+          description:
+            path to the JSON Schema to use for the validation of the JSON
             data structure describing the film
         filmId:
           type: integer
-          description: unique identifier of the film for which a review invitation
+          description:
+            unique identifier of the film for which a review invitation
             has been issued
         reviewerId:
           type: integer
@@ -978,11 +1156,12 @@ components:
         completed:
           type: boolean
           description: true if the review has been completed, false otherwise
-          default: 'false'
+          default: "false"
         reviewDate:
           type: string
           format: date
-          description: the date when the review has been completed by the invited
+          description:
+            the date when the review has been completed by the invited
             user
         rating:
           type: integer
@@ -997,8 +1176,8 @@ components:
           type: string
           format: uri
       required:
-      - filmId
-      - reviewerId
+        - filmId
+        - reviewerId
     Reviews:
       description: schema for Reviews data structures
       type: object
@@ -1006,7 +1185,8 @@ components:
       properties:
         "$schema":
           type: string
-          description: path to the JSON Schema to use for the validation of the JSON
+          description:
+            path to the JSON Schema to use for the validation of the JSON
             data structure describing the reviews
         totalPages:
           type: integer
@@ -1029,7 +1209,28 @@ components:
           type: string
           format: uri
       required:
-      - totalPages
+        - totalPages
+    LastWill:
+      description: Schema for Last Will message
+      type: object
+      properties:
+        message:
+          type: string
+          description: The last will message (1-1024 chars)
+          minLength: 1
+          maxLength: 1024
+        updatedAt:
+          type: string
+          format: date-time
+          description: When the last will was last updated
+        code:
+          type: string
+          description: 64-char hex code for WebSocket association
+        expiresAt:
+          type: integer
+          description: Code expiry timestamp (ms)
+      required:
+        - message
   securitySchemes:
     cookieAuth:
       description: JWT to identify the authenticated user.
