@@ -1,6 +1,8 @@
 import { Film } from './models/Film';
 import { Review } from './models/Review';
 import { User } from './models/User';
+import { LastWill } from './models/LastWill';
+import { LastWillCode } from './models/LastWillCode';
 
 const SERVER = 'http://localhost:3001';
 
@@ -332,7 +334,8 @@ const getLastWill = async (userId) => {
     credentials: 'include',
   });
   if (response.ok) {
-    return response.json();
+    const json = await response.json();
+    return new LastWill(json);
   } else if (response.status === 404) {
     const err = { status: 404, error: 'No last will set' };
     throw err;
@@ -383,7 +386,8 @@ const getLastWillCode = async (userId) => {
     credentials: 'include',
   });
   if (response.ok) {
-    return response.json();
+    const json = await response.json();
+    return new LastWillCode(json);
   } else {
     const err = await response.json();
     throw err;

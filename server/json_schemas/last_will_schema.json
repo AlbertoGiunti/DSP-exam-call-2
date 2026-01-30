@@ -2,7 +2,7 @@
     "$schema": "http://json-schema.org/draft-07/schema#",
     "$id": "http://www.my-schema.com/last_will_schema.json",
     "title": "Last Will",
-    "description": "JSON Schema for Last Will feature (MQTT-style). Covers message storage and WebSocket association code.",
+    "description": "JSON Schema for Last Will message (MQTT-style). The message to be broadcast when a WebSocket connection drops unexpectedly.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
@@ -20,17 +20,6 @@
             "type": "string",
             "format": "date-time",
             "description": "Timestamp of when the last will was last updated (returned by GET)"
-        },
-        "code": {
-            "type": "string",
-            "description": "64-character hex code for WebSocket association (returned by POST /code)",
-            "minLength": 64,
-            "maxLength": 64,
-            "pattern": "^[a-f0-9]{64}$"
-        },
-        "expiresAt": {
-            "type": "integer",
-            "description": "Unix timestamp (milliseconds) when the code expires"
         }
     },
     "required": [

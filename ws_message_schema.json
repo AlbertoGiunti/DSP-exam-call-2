@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id" : "http://www.my-schema.com/ws_message_schema.json",
+  "$id": "http://www.my-schema.com/ws_message_schema.json",
   "title": "WebSocket Message",
   "description": "JSON Schema for WebSocket Message",
   "type": "object",
@@ -12,12 +12,18 @@
     },
     "typeMessage": {
       "type": "string",
-      "description": "type of the message (the available types are login, logout, or update)",
-      "enum": ["login", "logout", "update"]
+      "description": "type of the message (login, logout, update, or lastwill)",
+      "enum": [
+        "login",
+        "logout",
+        "update",
+        "lastwill",
+        "lastwill_associate"
+      ]
     },
     "userId": {
       "type": "integer",
-      "description": "identified of the user"
+      "description": "identifier of the user"
     },
     "userName": {
       "type": "string",
@@ -25,29 +31,88 @@
     },
     "filmId": {
       "type": "integer",
-      "description": "identified of the film"
+      "description": "identifier of the film"
     },
     "taskName": {
       "type": "string",
       "description": "title of the film"
+    },
+    "message": {
+      "type": "string",
+      "description": "last will message content (1-1024 characters)",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "code": {
+      "type": "string",
+      "description": "64-character hex code for WebSocket last will association",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
     }
   },
-  "required": ["typeMessage", "userId"],
+  "required": [
+    "typeMessage",
+    "userId"
+  ],
   "allOf": [
     {
       "if": {
-        "properties": { "typeMessage": { "const": "login" } }
+        "properties": {
+          "typeMessage": {
+            "const": "login"
+          }
+        }
       },
       "then": {
-        "required": ["userName"]
+        "required": [
+          "userName"
+        ]
       }
     },
     {
       "if": {
-        "properties": { "typeMessage": { "const": "update" } }
+        "properties": {
+          "typeMessage": {
+            "const": "update"
+          }
+        }
       },
       "then": {
-        "required": ["userName", "filmId", "filmTitle"]
+        "required": [
+          "userName",
+          "filmId",
+          "filmTitle"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "typeMessage": {
+            "const": "lastwill"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "userName",
+          "message"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "typeMessage": {
+            "const": "lastwill_associate"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "code"
+        ]
       }
     }
   ]

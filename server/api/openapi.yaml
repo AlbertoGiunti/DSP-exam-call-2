@@ -968,7 +968,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LastWill"
+                $ref: "#/components/schemas/LastWillCode"
         "401":
           description: Unauthorized
           content: {}
@@ -1211,7 +1211,7 @@ components:
       required:
         - totalPages
     LastWill:
-      description: Schema for Last Will message
+      description: Schema for Last Will message (MQTT-style). The message to be broadcast when a WebSocket connection drops unexpectedly.
       type: object
       properties:
         message:
@@ -1223,14 +1223,24 @@ components:
           type: string
           format: date-time
           description: When the last will was last updated
-        code:
-          type: string
-          description: 64-char hex code for WebSocket association
-        expiresAt:
-          type: integer
-          description: Code expiry timestamp (ms)
       required:
         - message
+    LastWillCode:
+      description: Schema for Last Will WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user's last will.
+      type: object
+      properties:
+        code:
+          type: string
+          description: 64-character hex code for WebSocket association
+          minLength: 64
+          maxLength: 64
+          pattern: "^[a-f0-9]{64}$"
+        expiresAt:
+          type: integer
+          description: Unix timestamp (milliseconds) when the code expires
+      required:
+        - code
+        - expiresAt
   securitySchemes:
     cookieAuth:
       description: JWT to identify the authenticated user.
