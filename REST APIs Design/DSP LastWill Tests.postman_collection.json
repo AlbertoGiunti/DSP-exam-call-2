@@ -1,0 +1,810 @@
+{
+  "info": {
+    "_postman_id": "9cca04cd-d19f-4f09-9ce6-929d760e8eff",
+    "name": "DSP LastWill Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "49409056",
+    "_collection_link": "https://go.postman.co/collection/49409056-9cca04cd-d19f-4f09-9ce6-929d760e8eff?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Login User 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"user1_id\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{user1_email}}\",\n    \"password\": \"{{user1_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/authenticator",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "authenticator"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CRUD Operations",
+      "item": [
+        {
+          "name": "PUT Create Last Will",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Last will created\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"User 1 disconnected unexpectedly!\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"User 1 disconnected unexpectedly!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Last Will (After Create - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Last will retrieved\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"User 1 disconnected unexpectedly!\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Update Last Will",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Last will updated (idempotent PUT)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"UPDATED: User 1 has lost connection!\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"UPDATED: User 1 has lost connection!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Last Will",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Last will deleted\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Last Will (Again - 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Delete non-existent returns 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Last Will (Before Create - 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"No last will found\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Authorization Tests",
+      "item": [
+        {
+          "name": "GET Other User's Last Will (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Cannot access other user's last will\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user2_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user2_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Other User's Last Will (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Cannot modify other user's last will\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"Hacking attempt!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user2_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user2_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET Last Will Unauthenticated (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Unauthorized without login\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/1/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Validation Tests",
+      "item": [
+        {
+          "name": "PUT Empty Message (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Empty message rejected\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Too Long Message (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Message too long rejected\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed non dictum turpis. Fusce ac finibus diam. Aenean aliquam, ex sed porttitor finibus, lectus odio semper odio, ac gravida libero dui et est. Cras congue eget sem fringilla fringilla. Curabitur et sagittis eros. Nam auctor, nisi vel pharetra rutrum, nunc dui fringilla urna, vel tincidunt nunc velit eget neque.  Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Nunc non nisi non magna faucibus facilisis id quis nulla. Quisque vulputate porttitor ante, ac vestibulum elit molestie a. Sed et justo blandit, facilisis felis a, vulputate magna. Ut scelerisque arcu eu ante egestas, eu condimentum urna lobortis. Nulla convallis velit in interdum placerat. Nam ipsum lectus, porttitor placerat lacinia molestie, varius a lectus. Ut eget nulla vestibulum, tincidunt turpis sed, sodales orci. Nulla eu magna nec turpis tincidunt sodales eget eu leo. Vivamus nisi augue, venenatis mollis finibus volutpat, rhoncus eget augue. Donec non luctus urna, id scelerisque nisl. Nullam vel risus quis neque vehicula hendrerit sed sed velit. Interdum et malesuada fames ac ante ipsum primis in faucibus. Ut finibus, justo ut mollis posuere, nisi libero faucibus enim, semper porttitor mauris libero ac ante. In venenatis tellus nec fringilla malesuada. Duis dapibus purus eget leo egestas elementum. Praesent convallis massa ut quam accumsan, ac mollis sem congue. Aenean dignissim, dui sit amet gravida placerat, massa turpis molestie orci, ut malesuada lorem erat in odio. Aenean sagittis neque eu feugiat faucibus. In hac habitasse platea dictumst. Duis augue justo, porttitor nec fringilla vel, vulputate nec nisl. Maecenas sollicitudin, nisl et suscipit aliquet, enim dui laoreet neque, sit amet suscipit justo nisi id sapien. Vestibulum et mattis tortor. Cras et volutpat ante, quis congue felis. Maecenas viverra odio ac sapien vulputate elementum semper vel turpis. Vestibulum tempus, massa quis mollis sodales, urna ex ultricies libero, eget posuere arcu diam eget augue. Nam faucibus pretium semper. Nullam sed luctus nisl. Aliquam facilisis elit massa, quis semper nisl accumsan in. Sed dignissim lobortis eros consectetur placerat. Nullam consequat magna non mi tristique, vitae rutrum libero facilisis. Ut ullamcorper, mauris at pulvinar semper, erat mauris bibendum sapien, non dictum tortor purus efficitur metus. Ut maximus a ante sed euismod. In mollis nibh a est tempus, sed fringilla erat porta. In placerat euismod gravida. Aenean condimentum dignissim libero, ac pulvinar lorem hendrerit euismod. Proin eget porta lectus. Donec eu tellus dignissim, porta odio nec, eleifend quam. Integer orci nunc, faucibus a sollicitudin eget, placerat sit amet orci. In viverra tincidunt faucibus. Fusce at enim ac eros efficitur mattis ut vel eros. Nunc at elit at risus eleifend posuere eu a enim. In bibendum ullamcorper justo, ut volutpat justo varius vel. Vivamus non leo quis massa tincidunt tincidunt eget ac nisi. Donec convallis leo sed porttitor venenatis. Donec sed odio fermentum, posuere turpis non, fringilla lectus. In sagittis lectus nisi, commodo imperdiet tellus ullamcorper sit amet. Nulla cursus diam eget nulla aliquet, a scelerisque ligula pretium. Phasellus dignissim justo sed dui vehicula laoreet. Donec eleifend at nisi a lacinia. Suspendisse potenti. In est massa, interdum eu consectetur ac, facilisis vel lectus. Integer pharetra sapien lacus, eget ornare mi euismod ut. Integer tristique, tellus ut luctus consectetur, ipsum augue aliquet erat, eu dapibus mi velit nec orci. Donec dapibus lacinia risus vitae laoreet. Aliquam fringilla vehicula ante. Nullam posuere est nunc, quis vulputate dolor pulvinar eget. Suspendisse lacus turpis, porttitor ac arcu cursus, rhoncus rutrum lacus. Curabitur ac condimentum quam. Aenean pulvinar mollis neque, non ultrices libero elementum a. Maecenas non vulputate neque. Donec libero arcu, imperdiet nec iaculis vel, porta in arcu. Suspendisse finibus tellus in mi euismod vestibulum. Proin est purus, finibus sit amet leo quis, porta auctor sapien. Proin egestas nec sem a commodo. Aenean nec enim varius, ultrices libero in, rhoncus quam. Etiam a dictum purus. Nam mollis ac ante quis tempus. Vestibulum vehicula arcu at dolor congue, nec pellentesque felis ornare. Proin semper placerat diam, et facilisis leo hendrerit a. Aliquam erat volutpat. Vivamus fringilla leo eget tortor mollis, non ultricies orci eleifend. Quisque nunc lacus, ornare at maximus eu, fringilla id ante. Vestibulum semper ipsum nulla, sit amet porttitor velit ultrices et. Fusce quam est, lacinia vel tempus et, dignissim vitae felis. Duis sed sollicitudin dui. Morbi congue feugiat dignissim. Vestibulum ut tellus quis ligula sollicitudin dictum. Curabitur ac aliquam lectus. Curabitur hendrerit congue metus in gravida. Maecenas dictum urna sed sem lobortis, sed rhoncus eros laoreet. In vitae lectus nec sem luctus dignissim. Duis ultricies nibh fringilla elementum placerat. Ut tincidunt magna nec est accumsan, nec interdum lectus tristique. Suspendisse interdum volutpat augue id dapibus. Etiam auctor magna vitae molestie posuere. Phasellus sed bibendum nisl. Vivamus odio quam, consectetur id tortor vitae, auctor viverra purus. Mauris sagittis sapien lorem, aliquet convallis turpis laoreet eu. Quisque sollicitudin nunc id ligula porta convallis. In lacinia diam eu dui volutpat euismod. Fusce placerat aliquet ornare. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean rhoncus orci sed convallis cursus. Curabitur consequat interdum augue at consequat. Suspendisse potenti. In hac habitasse platea dictumst. Etiam a gravida lorem, nec vehicula dui. Integer eu nibh ut mauris mattis ultricies id sed quam. In lacinia, dui sed posuere placerat, quam ipsum varius tellus, eget faucibus mi risus a nisi. Phasellus sed condimentum orci, non pharetra nulla. Vivamus vestibulum auctor lectus, ut viverra eros tempus in. Curabitur non libero a purus suscipit sodales. Pellentesque vulputate neque non mi ornare dapibus. Proin eu ipsum turpis. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce quis tristique mauris. Sed faucibus eu ex nec cursus. Aliquam eu orci sed dui ultricies vestibulum. Integer finibus ipsum eu lectus interdum, nec pellentesque arcu tristique. Suspendisse lacinia nulla eu magna efficitur, sed posuere lorem faucibus. Maecenas mattis, enim vel pellentesque aliquam, massa velit dignissim mauris, non volutpat mauris ipsum eget ante. Sed condimentum at erat eget suscipit. Etiam at metus at felis dictum sollicitudin. Donec ut nibh a diam auctor pulvinar nec sed dui. Proin iaculis malesuada pretium. Duis eget placerat lorem, et lobortis justo. Vivamus dignissim tellus eget commodo consectetur. Sed semper nunc non dictum efficitur. Integer pharetra tincidunt molestie. Vivamus auctor ex id urna maximus, non... \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "WebSocket Code Generation",
+      "item": [
+        {
+          "name": "POST Generate Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code generated successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.have.lengthOf(64);",
+                  "    pm.expect(jsonData.code).to.match(/^[a-f0-9]{64}$/);",
+                  "    pm.expect(jsonData).to.have.property('expiresAt');",
+                  "    pm.environment.set(\"assoc_code\", jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill/code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill",
+                "code"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Generate Code (Overwrites Previous)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"New code generated (old one invalidated)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    var oldCode = pm.environment.get(\"assoc_code\");",
+                  "    pm.expect(jsonData.code).to.not.eql(oldCode);",
+                  "    pm.environment.set(\"assoc_code\", jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user1_id}}/lastwill/code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user1_id}}",
+                "lastwill",
+                "code"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "item": [
+        {
+          "name": "DELETE Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Logout successful\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/authenticator/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "authenticator",
+                "current"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Second user to test lastwill",
+      "item": [
+        {
+          "name": "Login User 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Login successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.environment.set(\"user2_id\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"{{user2_email}}\",\n    \"password\": \"{{user2_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/authenticator",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "authenticator"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT Create Last Will User2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Last will created\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.eql(\"User 2 disconnected unexpectedly!\");",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"message\": \"User 2 disconnected unexpectedly!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user2_id}}/lastwill",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user2_id}}",
+                "lastwill"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST Generate Code",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Code generated successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.code).to.have.lengthOf(64);",
+                  "    pm.expect(jsonData.code).to.match(/^[a-f0-9]{64}$/);",
+                  "    pm.expect(jsonData).to.have.property('expiresAt');",
+                  "    pm.environment.set(\"assoc_code\", jsonData.code);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user2_id}}/lastwill/code",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user2_id}}",
+                "lastwill",
+                "code"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Logout successful\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/authenticator/current",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "authenticator",
+                "current"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

@@ -90,6 +90,13 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/Film"
+            example:
+              title: "Inception"
+              owner: 1
+              private: false
+              watchDate: "2024-02-01"
+              rating: 9
+              favorite: true
         required: true
       responses:
         "201":
@@ -460,6 +467,11 @@ paths:
               type: array
               items:
                 "$ref": "#/components/schemas/Review"
+            example:
+              - filmId: 1
+                reviewerId: 2
+              - filmId: 1
+                reviewerId: 3
         required: true
       responses:
         "201":
@@ -597,6 +609,13 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/Review"
+            example:
+              filmId: 1
+              reviewerId: 2
+              completed: true
+              reviewDate: "2024-02-15"
+              rating: 8
+              review: "A masterpiece of modern cinema with stunning visuals."
       responses:
         "204":
           description: No Content
@@ -767,6 +786,9 @@ paths:
           application/json:
             schema:
               "$ref": "#/components/schemas/User"
+            example:
+              email: "user.dsp@polito.it"
+              password: "password"
         required: true
       responses:
         "200":
@@ -894,6 +916,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LastWill"
+            example:
+              message: "I was reviewing Film #5 - The Matrix. Please reassign."
       responses:
         "200":
           description: Last will saved successfully
@@ -1017,6 +1041,14 @@ components:
           type: string
           description: URI to access the api/users/authenticator endpoint
           format: uri
+      example:
+        films: "/api/films"
+        privateFilms: "/api/films/private"
+        publicFilms: "/api/films/public"
+        invitedPublicFilms: "/api/films/public/invited"
+        reviewAssignments: "/api/films/public/assignments"
+        users: "/api/users"
+        usersAuthenticator: "/api/users/authenticator"
     User:
       description: schema for User data structures
       type: object
@@ -1047,6 +1079,11 @@ components:
           format: uri
       required:
         - email
+      example:
+        id: 1
+        email: "user.dsp@polito.it"
+        name: "User"
+        self: "/api/users/1"
     Users:
       description: schema for Users data structures
       type: array
@@ -1103,6 +1140,16 @@ components:
         - title
         - owner
         - private
+      example:
+        id: 1
+        title: "The Godfather"
+        owner: 1
+        private: false
+        watchDate: "2024-01-15"
+        rating: 9
+        favorite: true
+        self: "/api/films/public/1"
+        reviews: "/api/films/public/1/reviews"
     Films:
       description: schema for Films data structures
       type: object
@@ -1135,6 +1182,18 @@ components:
           format: uri
       required:
         - totalPages
+      example:
+        totalPages: 2
+        currentPage: 1
+        totalItems: 5
+        films:
+          - id: 1
+            title: "The Godfather"
+            owner: 1
+            private: false
+            self: "/api/films/public/1"
+            reviews: "/api/films/public/1/reviews"
+        next: "/api/films/public?pageNo=2"
     Review:
       description: schema for Review data structures
       type: object
@@ -1178,6 +1237,14 @@ components:
       required:
         - filmId
         - reviewerId
+      example:
+        filmId: 1
+        reviewerId: 2
+        completed: true
+        reviewDate: "2024-01-20"
+        rating: 8
+        review: "An excellent film with outstanding performances."
+        self: "/api/films/public/1/reviews/2"
     Reviews:
       description: schema for Reviews data structures
       type: object
@@ -1210,6 +1277,18 @@ components:
           format: uri
       required:
         - totalPages
+      example:
+        totalPages: 1
+        currentPage: 1
+        totalItems: 2
+        films:
+          - filmId: 1
+            reviewerId: 2
+            completed: true
+            reviewDate: "2024-01-20"
+            rating: 8
+            review: "Excellent film!"
+            self: "/api/films/public/1/reviews/2"
     LastWill:
       description: Schema for Last Will message (MQTT-style). The message to be broadcast when a WebSocket connection drops unexpectedly.
       type: object
@@ -1219,12 +1298,10 @@ components:
           description: The last will message (1-1024 chars)
           minLength: 1
           maxLength: 1024
-        updatedAt:
-          type: string
-          format: date-time
-          description: When the last will was last updated
       required:
         - message
+      example:
+        message: "User has unexpectedly disconnected from the service"
     UserWsCode:
       description: Schema for User WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user.
       type: object
@@ -1241,6 +1318,9 @@ components:
       required:
         - code
         - expiresAt
+      example:
+        code: "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+        expiresAt: 1706720000000
   securitySchemes:
     cookieAuth:
       description: JWT to identify the authenticated user.
