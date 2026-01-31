@@ -15,11 +15,6 @@
             "description": "The last will message to be broadcast when the WebSocket connection drops unexpectedly",
             "minLength": 1,
             "maxLength": 1024
-        },
-        "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Timestamp of when the last will was last updated (returned by GET)"
         }
     },
     "required": [

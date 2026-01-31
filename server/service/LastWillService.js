@@ -5,18 +5,18 @@ const db = require('../components/db');
 /**
  * Get user's last will
  * @param {number} userId - ID of the user
- * @returns {Promise<{message: string, updatedAt: string}|null>}
+ * @returns {Promise<{message: string}|null>}
  */
 exports.getLastWill = function (userId) {
     return new Promise((resolve, reject) => {
-        const sql = "SELECT message, updatedAt FROM last_wills WHERE userId = ?";
+        const sql = "SELECT message FROM last_wills WHERE userId = ?";
         db.get(sql, [userId], (err, row) => {
             if (err) {
                 reject(err);
             } else if (!row) {
                 resolve(null);
             } else {
-                resolve({ message: row.message, updatedAt: row.updatedAt });
+                resolve({ message: row.message });
             }
         });
     });
@@ -30,19 +30,16 @@ exports.getLastWill = function (userId) {
  */
 exports.upsertLastWill = function (userId, message) {
     return new Promise((resolve, reject) => {
-        const updatedAt = new Date().toISOString();
-
         // Single-statement atomic UPSERT using SQLite's ON CONFLICT
         // PUT is idempotent - we don't need to distinguish create vs update
         const sql = `
-            INSERT INTO last_wills (userId, message, updatedAt) 
-            VALUES (?, ?, ?)
+            INSERT INTO last_wills (userId, message) 
+            VALUES (?, ?)
             ON CONFLICT(userId) DO UPDATE SET 
-                message = excluded.message, 
-                updatedAt = excluded.updatedAt
+                message = excluded.message
         `;
 
-        db.run(sql, [userId, message, updatedAt], function (err) {
+        db.run(sql, [userId, message], function (err) {
             if (err) {
                 reject(err);
             } else {
