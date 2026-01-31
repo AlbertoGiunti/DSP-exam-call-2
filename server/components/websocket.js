@@ -2,6 +2,7 @@
 
 const WebSocket = require('ws');
 const lastWillService = require('../service/LastWillService.js');
+const userWsService = require('../service/UserWsService.js');
 
 // Existing login messages map
 var loginMessagesMap = new Map();
@@ -38,7 +39,7 @@ wss.on('connection', ws => {
             const message = JSON.parse(data.toString());
 
             // Handle last will association request
-            if (message.typeMessage === 'lastwill_associate') {
+            if (message.typeMessage === 'user_ws_associate') {
                 await handleLastWillAssociation(ws, message.code);
             }
             // Handle logout intent - mark THIS socket for suppression
@@ -142,7 +143,7 @@ wss.on('close', () => {
  * @param {string} code - The temporary code
  */
 async function handleLastWillAssociation(ws, code) {
-    const result = lastWillService.validateCode(code);
+    const result = userWsService.validateCode(code);
 
     if (result.valid) {
         // Remove any previous association for this user (but don't delete old ws from wsToUser - it's still tracked)
@@ -160,7 +161,7 @@ async function handleLastWillAssociation(ws, code) {
 
         // Send success response
         ws.send(JSON.stringify({
-            typeMessage: 'lastwill_associate_result',
+            typeMessage: 'user_ws_associate_result',
             ok: true
         }));
     } else {
@@ -168,7 +169,7 @@ async function handleLastWillAssociation(ws, code) {
 
         // Send failure response
         ws.send(JSON.stringify({
-            typeMessage: 'lastwill_associate_result',
+            typeMessage: 'user_ws_associate_result',
             ok: false,
             reason: result.reason
         }));

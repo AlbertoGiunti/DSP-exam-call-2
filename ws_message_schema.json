@@ -18,7 +18,7 @@
         "logout",
         "update",
         "lastwill",
-        "lastwill_associate"
+        "user_ws_associate"
       ]
     },
     "userId": {
@@ -105,7 +105,7 @@
       "if": {
         "properties": {
           "typeMessage": {
-            "const": "lastwill_associate"
+            "const": "user_ws_associate"
           }
         }
       },

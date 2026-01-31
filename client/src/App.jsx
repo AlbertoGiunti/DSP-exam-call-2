@@ -144,13 +144,13 @@ function Main() {
       }
 
       // Get code and send association
-      const { code } = await API.getLastWillCode(userId);
+      const { code } = await API.getUserWsCode(userId);
       socket.current.send(JSON.stringify({
-        typeMessage: 'lastwill_associate',
+        typeMessage: 'user_ws_associate',
         code: code
       }));
       console.log('Last will association request sent');
-      // associationInProgress cleared when lastwill_associate_result received
+      // associationInProgress cleared when user_ws_associate_result received
     } catch (err) {
       console.error('Association failed:', err);
       associationInProgress.current = false; // Clear on error
@@ -254,7 +254,7 @@ function Main() {
           }
 
           // Handle Last Will messages
-          if (datas.typeMessage == "lastwill_associate_result") {
+          if (datas.typeMessage == "user_ws_associate_result") {
             // Clear single-flight guard now that we have a result
             associationInProgress.current = false;
 

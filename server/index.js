@@ -30,6 +30,7 @@ const apiUsersUserId = require('./controllers/ApiusersuserId.js');
 const apiUsersAuthenticator = require('./controllers/Apiusersauthenticator.js');
 const apiUsersAuthenticatorCurrent = require('./controllers/Apiusersauthenticatorcurrent.js');
 const apiUsersUserIdSelection = require('./controllers/ApiusersuserIdselection.js');
+
 const apiUsersUserIdLastwill = require('./controllers/ApiusersUserIdLastwill.js');
 
 
@@ -115,7 +116,7 @@ app.put('/api/users/:userId/selection', isLoggedIn, apiUsersUserIdSelection.sele
 app.get('/api/users/:userId/lastwill', isLoggedIn, apiUsersUserIdLastwill.getLastWill);
 app.put('/api/users/:userId/lastwill', isLoggedIn, validate({ body: lastWillSchema }), apiUsersUserIdLastwill.upsertLastWill);
 app.delete('/api/users/:userId/lastwill', isLoggedIn, apiUsersUserIdLastwill.deleteLastWill);
-app.post('/api/users/:userId/lastwill/code', isLoggedIn, apiUsersUserIdLastwill.getLastWillCode);
+app.post('/api/users/:userId/lastwill/code', isLoggedIn, apiUsersUserIdLastwill.getUserWsCode);
 
 
 

@@ -35,10 +35,10 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill }) {
     // Associate last will with WebSocket
     const associateLastWill = async () => {
         try {
-            const { code } = await API.getLastWillCode(userId);
+            const { code } = await API.getUserWsCode(userId);
             if (socket && socket.readyState === WebSocket.OPEN) {
                 socket.send(JSON.stringify({
-                    typeMessage: 'lastwill_associate',
+                    typeMessage: 'user_ws_associate',
                     code: code
                 }));
                 return true;

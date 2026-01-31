@@ -2,6 +2,7 @@
 
 var utils = require('../utils/writer.js');
 const lastWillService = require('../service/LastWillService.js');
+const userWsService = require('../service/UserWsService.js');
 
 /**
  * GET /api/users/:userId/lastwill
@@ -94,7 +95,7 @@ module.exports.deleteLastWill = function deleteLastWill(req, res, next) {
  * POST /api/users/:userId/lastwill/code
  * Generate a temporary code for WebSocket association
  */
-module.exports.getLastWillCode = function getLastWillCode(req, res, next) {
+module.exports.getUserWsCode = function getUserWsCode(req, res, next) {
     const userId = parseInt(req.params.userId);
 
     // Check authorization
@@ -103,7 +104,7 @@ module.exports.getLastWillCode = function getLastWillCode(req, res, next) {
         return;
     }
 
-    lastWillService.generateCode(userId)
+    userWsService.generateCode(userId)
         .then(function (result) {
             utils.writeJson(res, { code: result.code, expiresAt: result.expiresAt }, 200);
         })

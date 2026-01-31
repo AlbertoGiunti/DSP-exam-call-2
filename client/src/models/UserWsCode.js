@@ -1,13 +1,13 @@
 /**
- * Constructor function for LastWillCode objects
+ * Constructor function for UserWsCode objects
  * @param {string} code - 64-character hex code for WebSocket association
  * @param {number} expiresAt - Unix timestamp (milliseconds) when the code expires
  */
-function LastWillCode({ code, expiresAt } = {}) {
+function UserWsCode({ code, expiresAt } = {}) {
 
     this.code = code;
     this.expiresAt = expiresAt;
 
 }
 
-export { LastWillCode }
+export { UserWsCode }

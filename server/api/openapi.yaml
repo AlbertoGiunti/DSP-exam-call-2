@@ -953,7 +953,7 @@ paths:
         - cookieAuth: []
       summary: Generate WebSocket association code
       description: Generates a temporary code (10 seconds) for WebSocket last will association.
-      operationId: getLastWillCode
+      operationId: getUserWsCode
       parameters:
         - name: userId
           in: path
@@ -968,7 +968,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LastWillCode"
+                $ref: "#/components/schemas/UserWsCode"
         "401":
           description: Unauthorized
           content: {}
@@ -1225,8 +1225,8 @@ components:
           description: When the last will was last updated
       required:
         - message
-    LastWillCode:
-      description: Schema for Last Will WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user's last will.
+    UserWsCode:
+      description: Schema for User WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user.
       type: object
       properties:
         code:

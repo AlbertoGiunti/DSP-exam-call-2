@@ -2,7 +2,7 @@ import { Film } from './models/Film';
 import { Review } from './models/Review';
 import { User } from './models/User';
 import { LastWill } from './models/LastWill';
-import { LastWillCode } from './models/LastWillCode';
+import { UserWsCode } from './models/UserWsCode';
 
 const SERVER = 'http://localhost:3001';
 
@@ -380,14 +380,14 @@ const deleteLastWill = async (userId) => {
 /**
  * Get temporary code for WebSocket association
  */
-const getLastWillCode = async (userId) => {
+const getUserWsCode = async (userId) => {
   const response = await fetch(SERVER + `/api/users/${userId}/lastwill/code`, {
     method: 'POST',
     credentials: 'include',
   });
   if (response.ok) {
     const json = await response.json();
-    return new LastWillCode(json);
+    return new UserWsCode(json);
   } else {
     const err = await response.json();
     throw err;
@@ -395,6 +395,6 @@ const getLastWillCode = async (userId) => {
 };
 
 
-const API = { logIn, getUsers, getFilmManager, getPrivateFilms, getPublicFilms, getFilmReviews, updateFilm, deleteFilm, addFilm, getFilm, issueReview, deleteReview, getReview, updateReview, getPublicFilmsToReview, selectFilm, logOut, getLastWill, setLastWill, deleteLastWill, getLastWillCode };
+const API = { logIn, getUsers, getFilmManager, getPrivateFilms, getPublicFilms, getFilmReviews, updateFilm, deleteFilm, addFilm, getFilm, issueReview, deleteReview, getReview, updateReview, getPublicFilmsToReview, selectFilm, logOut, getLastWill, setLastWill, deleteLastWill, getUserWsCode };
 export default API;
 

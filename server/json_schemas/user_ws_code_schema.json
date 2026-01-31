@@ -1,8 +1,8 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema#",
-    "$id": "http://www.my-schema.com/last_will_code_schema.json",
-    "title": "Last Will Code",
-    "description": "JSON Schema for Last Will WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user's last will.",
+    "$id": "http://www.my-schema.com/user_ws_code_schema.json",
+    "title": "User WebSocket Association Code",
+    "description": "JSON Schema for User WebSocket association code. A temporary 64-character hex code used to associate a WebSocket connection with a user.",
     "type": "object",
     "additionalProperties": false,
     "properties": {
