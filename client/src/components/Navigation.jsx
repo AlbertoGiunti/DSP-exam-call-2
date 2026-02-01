@@ -49,6 +49,7 @@ const Navigation = (props) => {
           userId={props.userId}
           socket={props.socket}
           setHasLastWill={props.setHasLastWill}
+          isAssociatedRef={props.isAssociatedRef}
         />
       )}
     </>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Spinner } from 'react-bootstrap';
 import API from '../API';
 
-function LastWillModal({ show, onHide, userId, socket, setHasLastWill }) {
+function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssociatedRef }) {
     const [message, setMessage] = useState('');
     const [currentLastWill, setCurrentLastWill] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -64,12 +64,20 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill }) {
             // Update cached hasLastWill state in App
             if (setHasLastWill) setHasLastWill(true);
 
-            // Auto-associate with WebSocket
-            const associated = await associateLastWill();
-            if (associated) {
-                setSuccess('Last will saved and associated successfully!');
+            // Only associate if not already associated for this WS connection
+            if (isAssociatedRef && isAssociatedRef.current) {
+                // Already associated - no need to re-associate
+                setSuccess('Last will saved successfully!');
             } else {
-                setSuccess('Last will saved. Association will be attempted when WebSocket reconnects.');
+                // Not associated yet - associate now
+                const associated = await associateLastWill();
+                if (associated) {
+                    // Mark as associated (updates parent's ref too)
+                    if (isAssociatedRef) isAssociatedRef.current = true;
+                    setSuccess('Last will saved and associated successfully!');
+                } else {
+                    setSuccess('Last will saved. Association will be attempted when WebSocket reconnects.');
+                }
             }
             setLoading(false);
         } catch (err) {

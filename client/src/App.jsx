@@ -395,7 +395,7 @@ function Main() {
 
   return (
     <>
-      <Navigation logout={handleLogout} user={user} loggedIn={loggedIn} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} userId={user?.id || parseInt(sessionStorage.getItem('userId'))} socket={socket.current} setHasLastWill={setHasLastWill} />
+      <Navigation logout={handleLogout} user={user} loggedIn={loggedIn} filmManager={JSON.parse(sessionStorage.getItem('filmManager'))} userId={user?.id || parseInt(sessionStorage.getItem('userId'))} socket={socket.current} setHasLastWill={setHasLastWill} isAssociatedRef={isAssociatedRef} />
 
       <Routes>
         <Route path="/" element={
