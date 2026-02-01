@@ -1,8 +1,67 @@
 [![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/sZImHCR2)
-# Exam Call 2
+# Exam Call 2 - Film Manager with Last Will Feature
 
-The structure of this repository is the following:
-  - "client" contains the code of the REACT client implementation;
-  - "REST APIs Design" contains the full Open API documentation of the REST APIs, including examples of JSON documents to be used when invoking the operations, and examples of invocations of the API operations, as a Postman collection;
-  - "server" contains the code of the Film Manager service application.
-  - "server/json_schemas" contains the design of the JSON Schemas.
+## Project Overview
+
+This project extends the Film Manager application (Lab04) with a **Last Will** feature inspired by MQTT protocol. When a user's WebSocket connection drops unexpectedly, a pre-configured message is broadcast to all connected clients, notifying them of the disconnection.
+
+## Repository Structure
+
+| Folder | Description |
+|--------|-------------|
+| `client/` | React client implementation with Last Will UI components |
+| `server/` | Node.js/Express REST API and WebSocket server |
+| `server/json_schemas/` | JSON Schemas for request validation |
+| `REST APIs Design/` | OpenAPI documentation + Postman collection |
+
+## Quick Start
+
+### Prerequisites
+- Node.js (v18+)
+- npm
+
+### Running the Application
+
+1. **Start the Server** (REST API on port 3001, WebSocket on port 5000):
+   ```bash
+   cd server
+   npm install
+   npm start
+   ```
+
+2. **Start the Client** (Vite dev server on port 5173):
+   ```bash
+   cd client
+   npm install
+   npm run dev
+   ```
+
+3. Open http://localhost:5173 in your browser
+
+## Main Design Choices
+
+### Last Will Feature Implementation
+
+The Last Will feature follows the MQTT pattern:
+
+1. **REST API for Last Will CRUD** (`/api/users/{userId}/lastwill`)
+   - `PUT` - Create/update last will message
+   - `GET` - Retrieve current last will
+   - `DELETE` - Remove last will
+
+2. **WebSocket Association** (`/api/users/{userId}/lastwill/code`)
+   - `POST` - Generate a temporary 64-char hex code (valid for 10 seconds)
+   - Client sends this code via WebSocket to associate the connection with the user's last will
+
+3. **Broadcast on Unexpected Disconnect**
+   - When a WebSocket connection drops unexpectedly (without logout), the server broadcasts the last will message to all connected clients
+   - Clean logout suppresses the broadcast
+
+### Authentication
+- Session-based authentication using Passport.js
+- Cookie-based sessions (`cookieAuth`)
+- Users can only access their own last will (403 for others)
+
+### Validation
+- JSON Schema validation using AJV for all request bodies
+- Message constraints: 1-1024 characters
