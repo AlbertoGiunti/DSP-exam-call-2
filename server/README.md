@@ -67,3 +67,24 @@ WebSocket closes → Check if user had associated last will
 #### Database
 - SQLite with `last_wills` table
 - Schema: `userId (PK), message`
+
+#### WebSocket Keepalive (Heartbeat)
+Inspired by **MQTT's keep-alive mechanism**, the server implements a ping/pong heartbeat to detect dead connections:
+
+| Parameter | Value |
+|-----------|-------|
+| Interval | 30 seconds |
+| Protocol | WebSocket ping frame (RFC 6455) |
+| Detection | 2 missed pongs = connection terminated |
+
+**How it works:**
+1. Server sends `ping` frame every 30 seconds to all clients
+2. Browser automatically responds with `pong` frame
+3. Server marks connection as `isAlive = false` before each ping
+4. When `pong` received → `isAlive = true`
+5. If `isAlive` still `false` at next interval → connection terminated via `ws.terminate()`
+
+**Why it matters for Last Will:**
+- Dead connections trigger the `close` event
+- If connection was associated with a Last Will → message is broadcast
+- Ensures timely detection of crashed/frozen clients (within 60 seconds)
