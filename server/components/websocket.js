@@ -152,6 +152,10 @@ async function handleLastWillAssociation(ws, code) {
     const result = userWsService.validateCode(code);
 
     if (result.valid) {
+        // CRITICAL: Remove from suppressLastWill if present (handles logout → login case)
+        // Without this, the socket stays marked for "clean logout" and won't broadcast last will
+        suppressLastWill.delete(ws);
+
         // Remove any previous association for this user (but don't delete old ws from wsToUser - it's still tracked)
         const existingWs = userToWs.get(result.userId);
         if (existingWs && existingWs !== ws) {
