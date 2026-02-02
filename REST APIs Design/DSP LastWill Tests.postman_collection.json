@@ -17,10 +17,16 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Login successful\", function () {",
+                  "pm.test(\"Login successful and User object contains HATEOAS links\", function () {",
                   "    pm.response.to.have.status(200);",
                   "    var jsonData = pm.response.json();",
                   "    pm.environment.set(\"user1_id\", jsonData.id);",
+                  "    pm.expect(jsonData).to.have.property('self');",
+                  "    pm.expect(jsonData).to.have.property('lastWill');",
+                  "    pm.expect(jsonData).to.have.property('lastWillCode');",
+                  "    pm.expect(jsonData.self).to.eql('/api/users/' + jsonData.id);",
+                  "    pm.expect(jsonData.lastWill).to.eql('/api/users/' + jsonData.id + '/lastwill');",
+                  "    pm.expect(jsonData.lastWillCode).to.eql('/api/users/' + jsonData.id + '/lastwill/code');",
                   "});"
                 ],
                 "type": "text/javascript",
@@ -644,10 +650,16 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Login successful\", function () {",
+                  "pm.test(\"Login successful and User object contains HATEOAS links\", function () {",
                   "    pm.response.to.have.status(200);",
                   "    var jsonData = pm.response.json();",
                   "    pm.environment.set(\"user2_id\", jsonData.id);",
+                  "    pm.expect(jsonData).to.have.property('self');",
+                  "    pm.expect(jsonData).to.have.property('lastWill');",
+                  "    pm.expect(jsonData).to.have.property('lastWillCode');",
+                  "    pm.expect(jsonData.self).to.eql('/api/users/' + jsonData.id);",
+                  "    pm.expect(jsonData.lastWill).to.eql('/api/users/' + jsonData.id + '/lastwill');",
+                  "    pm.expect(jsonData.lastWillCode).to.eql('/api/users/' + jsonData.id + '/lastwill/code');",
                   "});"
                 ],
                 "type": "text/javascript",
