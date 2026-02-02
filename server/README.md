@@ -25,12 +25,26 @@ The server starts:
 
 ### Last Will API Endpoints
 
+**HATEOAS Implementation**: User objects include hypermedia links to Last Will resources.
+
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/api/users/{userId}/lastwill` | Get user's last will message |
 | `PUT` | `/api/users/{userId}/lastwill` | Create/update last will message |
 | `DELETE` | `/api/users/{userId}/lastwill` | Delete last will message |
 | `POST` | `/api/users/{userId}/lastwill/code` | Generate WebSocket association code |
+
+**User Object Example** (includes HATEOAS links):
+```json
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "self": "/api/users/1",
+  "lastWill": "/api/users/1/lastwill",
+  "lastWillCode": "/api/users/1/lastwill/code"
+}
+```
 
 ### Design Choices
 

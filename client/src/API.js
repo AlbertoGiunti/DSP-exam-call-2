@@ -323,14 +323,15 @@ const logOut = async (filmManager) => {
 
 
 /**
- * Last Will API Functions
+ * Last Will API Functions (HATEOAS)
  */
 
 /**
- * Get user's last will
+ * Get user's last will using HATEOAS link
+ * @param {User} user - User object with HATEOAS links
  */
-const getLastWill = async (userId) => {
-  const response = await fetch(SERVER + `/api/users/${userId}/lastwill`, {
+const getLastWill = async (user) => {
+  const response = await fetch(SERVER + user.lastWill, {
     credentials: 'include',
   });
   if (response.ok) {
@@ -346,10 +347,12 @@ const getLastWill = async (userId) => {
 };
 
 /**
- * Set or update user's last will
+ * Set or update user's last will using HATEOAS link
+ * @param {User} user - User object with HATEOAS links
+ * @param {string} message - The last will message
  */
-const setLastWill = async (userId, message) => {
-  const response = await fetch(SERVER + `/api/users/${userId}/lastwill`, {
+const setLastWill = async (user, message) => {
+  const response = await fetch(SERVER + user.lastWill, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
@@ -363,10 +366,11 @@ const setLastWill = async (userId, message) => {
 };
 
 /**
- * Delete user's last will
+ * Delete user's last will using HATEOAS link
+ * @param {User} user - User object with HATEOAS links
  */
-const deleteLastWill = async (userId) => {
-  const response = await fetch(SERVER + `/api/users/${userId}/lastwill`, {
+const deleteLastWill = async (user) => {
+  const response = await fetch(SERVER + user.lastWill, {
     method: 'DELETE',
     credentials: 'include',
   });
@@ -378,10 +382,11 @@ const deleteLastWill = async (userId) => {
 };
 
 /**
- * Get temporary code for WebSocket association
+ * Get temporary code for WebSocket association using HATEOAS link
+ * @param {User} user - User object with HATEOAS links
  */
-const getUserWsCode = async (userId) => {
-  const response = await fetch(SERVER + `/api/users/${userId}/lastwill/code`, {
+const getUserWsCode = async (user) => {
+  const response = await fetch(SERVER + user.lastWillCode, {
     method: 'POST',
     credentials: 'include',
   });

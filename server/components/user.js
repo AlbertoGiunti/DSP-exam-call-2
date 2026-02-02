@@ -11,6 +11,8 @@ class User{
 
         var selfLink = "/api/users/" + this.id;
         this.self =  selfLink;
+        this.lastWill = "/api/users/" + this.id + "/lastwill";
+        this.lastWillCode = "/api/users/" + this.id + "/lastwill/code";
     }
 }
 

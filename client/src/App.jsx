@@ -98,11 +98,12 @@ function Main() {
    * - Not authenticated or WS not ready
    * - Already in progress (single-flight)
    */
-  const ensureLastWillAssociated = async () => {
-    const userId = parseInt(sessionStorage.getItem('userId'));
-
+  const ensureLastWillAssociated = async (userObj = null) => {
+    // Use passed user object or fall back to state
+    const currentUser = userObj || user;
+    
     // Guard: not authenticated or WS not ready
-    if (!userId || !socket.current || socket.current.readyState !== WebSocket.OPEN) {
+    if (!currentUser || !socket.current || socket.current.readyState !== WebSocket.OPEN) {
       return;
     }
 
@@ -123,7 +124,7 @@ function Main() {
       let lwExists = hasLastWillRef.current;
       if (lwExists === null) {
         try {
-          await API.getLastWill(userId);
+          await API.getLastWill(currentUser);
           lwExists = true;
           setHasLastWill(true);
         } catch (err) {
@@ -144,7 +145,7 @@ function Main() {
       }
 
       // Get code and send association
-      const { code } = await API.getUserWsCode(userId);
+      const { code } = await API.getUserWsCode(currentUser);
       socket.current.send(JSON.stringify({
         typeMessage: 'user_ws_associate',
         code: code
@@ -342,8 +343,8 @@ function Main() {
 
       // Reset hasLastWill to unknown, then trigger association
       setHasLastWill(null);
-      // Trigger association immediately (guards handle WS not ready)
-      ensureLastWillAssociated();
+      // Trigger association immediately, passing user object explicitly
+      ensureLastWillAssociated(user);
 
     } catch (err) {
       // error is handled and visualized in the login form, do not manage error, throw it

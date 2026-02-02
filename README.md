@@ -40,6 +40,13 @@ This project extends the Film Manager application (Lab04) with a **Last Will** f
 
 ## Main Design Choices
 
+### HATEOAS Compliance
+
+The API follows **HATEOAS (Hypermedia as the Engine of Application State)** principles:
+- User objects include hypermedia links: `self`, `lastWill`, `lastWillCode`
+- Client navigates to Last Will resources using these links instead of constructing URLs
+- Consistent with existing Film/Review HATEOAS implementation
+
 ### Last Will Feature Implementation
 
 The Last Will feature follows the MQTT pattern:

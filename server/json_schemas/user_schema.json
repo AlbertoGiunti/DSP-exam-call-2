@@ -28,6 +28,21 @@
       "minLength" : 6,
       "maxLength": 20,
       "description": "password of the user"
+    },
+    "self": {
+      "type": "string",
+      "format": "uri",
+      "description": "HATEOAS link to this user resource"
+    },
+    "lastWill": {
+      "type": "string",
+      "format": "uri",
+      "description": "HATEOAS link to user's last will resource"
+    },
+    "lastWillCode": {
+      "type": "string",
+      "format": "uri",
+      "description": "HATEOAS link to generate WebSocket association code"
     }
   },
   "required": ["email"]

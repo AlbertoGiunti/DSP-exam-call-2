@@ -36,10 +36,10 @@ Opens at http://localhost:5173
 ### Design Choices
 
 #### Last Will User Flow
-1. User logs in → Last Will option available in navigation
+1. User logs in → Receives User object with HATEOAS links → Last Will option available in navigation
 2. User opens LastWillModal → enters message → clicks "Set Last Will"
-3. Client calls `PUT /api/users/{id}/lastwill` to save message
-4. Client automatically calls `POST /api/users/{id}/lastwill/code` to get association code
+3. Client uses `user.lastWill` link to call `PUT` and save message
+4. Client uses `user.lastWillCode` link to call `POST` to get association code
 5. Client sends `{ typeMessage: "user_ws_associate", code: "..." }` via WebSocket
 6. Server validates code (64-char hex, valid for 10 seconds) and associates connection
 7. If user closes browser unexpectedly → server broadcasts last will to all clients
@@ -57,10 +57,22 @@ The association code is a **64-character hexadecimal string** generated server-s
 - WebSocket reference stored in `useRef`
 
 #### API Client (`src/API.js`)
+**HATEOAS-compliant**: All Last Will operations use hypermedia links from the User object instead of constructing URLs.
+
 ```javascript
-// Last Will operations
-API.getLastWill(userId)      // GET
-API.setLastWill(userId, msg) // PUT  
-API.deleteLastWill(userId)   // DELETE
-API.getLastWillCode(userId)  // POST - returns { code, expiresAt }
+// User object structure (from login/getUsers)
+const user = {
+  userId: 1,
+  userName: "John Doe",
+  userEmail: "john@example.com",
+  self: "/api/users/1",
+  lastWill: "/api/users/1/lastwill",
+  lastWillCode: "/api/users/1/lastwill/code"
+};
+
+// Last Will operations (HATEOAS)
+API.getLastWill(user)         // Uses user.lastWill link
+API.setLastWill(user, msg)    // Uses user.lastWill link
+API.deleteLastWill(user)      // Uses user.lastWill link
+API.getUserWsCode(user)       // Uses user.lastWillCode link
 ```

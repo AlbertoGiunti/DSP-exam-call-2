@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal, Button, Form, Alert, Spinner } from 'react-bootstrap';
 import API from '../API';
 
-function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssociatedRef }) {
+function LastWillModal({ show, onHide, user, socket, setHasLastWill, isAssociatedRef }) {
     const [message, setMessage] = useState('');
     const [currentLastWill, setCurrentLastWill] = useState(null);
     const [loading, setLoading] = useState(false);
@@ -11,10 +11,10 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssocia
 
     // Load current last will when modal opens
     useEffect(() => {
-        if (show && userId) {
+        if (show && user) {
             setLoading(true);
             setError('');
-            API.getLastWill(userId)
+            API.getLastWill(user)
                 .then((lw) => {
                     setCurrentLastWill(lw);
                     setMessage(lw?.message || '');
@@ -30,12 +30,12 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssocia
                     setLoading(false);
                 });
         }
-    }, [show, userId]);
+    }, [show, user]);
 
     // Associate last will with WebSocket
     const associateLastWill = async () => {
         try {
-            const { code } = await API.getUserWsCode(userId);
+            const { code } = await API.getUserWsCode(user);
             if (socket && socket.readyState === WebSocket.OPEN) {
                 socket.send(JSON.stringify({
                     typeMessage: 'user_ws_associate',
@@ -58,7 +58,7 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssocia
         setSuccess('');
 
         try {
-            await API.setLastWill(userId, message.trim());
+            await API.setLastWill(user, message.trim());
             setCurrentLastWill({ message: message.trim() });
 
             // Update cached hasLastWill state in App
@@ -92,7 +92,7 @@ function LastWillModal({ show, onHide, userId, socket, setHasLastWill, isAssocia
         setSuccess('');
 
         try {
-            await API.deleteLastWill(userId);
+            await API.deleteLastWill(user);
             setCurrentLastWill(null);
             setMessage('');
 

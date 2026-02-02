@@ -46,7 +46,7 @@ const Navigation = (props) => {
         <LastWillModal
           show={showLastWill}
           onHide={() => setShowLastWill(false)}
-          userId={props.userId}
+          user={props.user}
           socket={props.socket}
           setHasLastWill={props.setHasLastWill}
           isAssociatedRef={props.isAssociatedRef}
