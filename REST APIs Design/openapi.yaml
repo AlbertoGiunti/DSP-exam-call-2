@@ -1081,11 +1081,11 @@ components:
         lastWill:
           type: string
           format: uri
-          description: HATEOAS link to user's last will resource
+          description: link to user's last will resource
         lastWillCode:
           type: string
           format: uri
-          description: HATEOAS link to generate WebSocket association code
+          description: link to generate WebSocket association code
       required:
         - email
       example:

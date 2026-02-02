@@ -323,12 +323,12 @@ const logOut = async (filmManager) => {
 
 
 /**
- * Last Will API Functions (HATEOAS)
+ * Last Will API Functions
  */
 
 /**
- * Get user's last will using HATEOAS link
- * @param {User} user - User object with HATEOAS links
+ * Get user's last will
+ * @param {User} user - User object
  */
 const getLastWill = async (user) => {
   const response = await fetch(SERVER + user.lastWill, {
@@ -347,8 +347,8 @@ const getLastWill = async (user) => {
 };
 
 /**
- * Set or update user's last will using HATEOAS link
- * @param {User} user - User object with HATEOAS links
+ * Set or update user's last will
+ * @param {User} user - User object
  * @param {string} message - The last will message
  */
 const setLastWill = async (user, message) => {
@@ -366,8 +366,8 @@ const setLastWill = async (user, message) => {
 };
 
 /**
- * Delete user's last will using HATEOAS link
- * @param {User} user - User object with HATEOAS links
+ * Delete user's last will
+ * @param {User} user - User object
  */
 const deleteLastWill = async (user) => {
   const response = await fetch(SERVER + user.lastWill, {
@@ -382,8 +382,8 @@ const deleteLastWill = async (user) => {
 };
 
 /**
- * Get temporary code for WebSocket association using HATEOAS link
- * @param {User} user - User object with HATEOAS links
+ * Get temporary code for WebSocket association
+ * @param {User} user - User object
  */
 const getUserWsCode = async (user) => {
   const response = await fetch(SERVER + user.lastWillCode, {

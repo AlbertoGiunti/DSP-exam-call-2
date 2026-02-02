@@ -37,12 +37,12 @@
     "lastWill": {
       "type": "string",
       "format": "uri",
-      "description": "HATEOAS link to user's last will resource"
+      "description": "Link to user's last will resource"
     },
     "lastWillCode": {
       "type": "string",
       "format": "uri",
-      "description": "HATEOAS link to generate WebSocket association code"
+      "description": "Link to generate WebSocket association code"
     }
   },
   "required": ["email"]

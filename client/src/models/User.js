@@ -4,8 +4,8 @@
  * @param {string} name the name of the user
  * @param {string} email the email of the user
  * @param {string} self HATEOAS link to user resource
- * @param {string} lastWill HATEOAS link to user's last will
- * @param {string} lastWillCode HATEOAS link to generate WebSocket association code
+ * @param {string} lastWill  link to user's last will
+ * @param {string} lastWillCode  link to generate WebSocket association code
 */
 function User({ id, name, email, self, lastWill, lastWillCode } = {}) {
 
