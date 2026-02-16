@@ -12,7 +12,7 @@
     },
     "typeMessage": {
       "type": "string",
-      "description": "type of the message (login, logout, update, or lastwill)",
+      "description": "type of the message (login, logout, update, lastwill, user_ws_associate, logout_intent, logout_intent_ack, or user_ws_associate_result)",
       "enum": [
         "login",
         "logout",

@@ -64,6 +64,15 @@ The Last Will feature follows the MQTT pattern:
    - When a WebSocket connection drops unexpectedly (without logout), the server broadcasts the last will message to all connected clients
    - Clean logout suppresses the broadcast
 
+4. **WebSocket Message Types** (defined in `ws_message_schema.json`)
+   - `login` / `logout` — User online/offline notifications
+   - `update` — Film review update notification
+   - `lastwill` — Broadcast of a user's last will message on unexpected disconnect
+   - `user_ws_associate` — Client sends association code to link WebSocket to user's last will
+   - `user_ws_associate_result` — Server response confirming or rejecting the association
+   - `logout_intent` — Client signals a clean logout (suppresses last will broadcast)
+   - `logout_intent_ack` — Server acknowledges the logout intent before closing
+
 ### Authentication
 - Session-based authentication using Passport.js
 - Cookie-based sessions (`cookieAuth`)

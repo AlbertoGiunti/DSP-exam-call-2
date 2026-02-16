@@ -29,8 +29,14 @@ Opens at http://localhost:5173
 
 #### WebSocket Integration (`src/App.jsx`)
 - Establishes WebSocket connection to `ws://localhost:5000`
-- Handles `user_ws_associate` messages for last will association
-- Receives broadcast messages when other users disconnect unexpectedly
+- **Outgoing messages**:
+  - `user_ws_associate` — sends the 64-char hex code to associate the connection with the user's last will
+  - `logout_intent` — signals a clean logout so the server suppresses the last will broadcast
+- **Incoming messages**:
+  - `user_ws_associate_result` — server confirms or rejects the association
+  - `logout_intent_ack` — server acknowledges the logout intent; client can safely close
+  - `login` / `logout` / `update` — user presence and film update notifications
+  - `lastwill` — broadcast of another user's last will on unexpected disconnect
 - Displays notifications via Toast component
 
 ### Design Choices
