@@ -18,7 +18,10 @@
         "logout",
         "update",
         "lastwill",
-        "user_ws_associate"
+        "user_ws_associate",
+        "logout_intent",
+        "logout_intent_ack",
+        "user_ws_associate_result"
       ]
     },
     "userId": {
